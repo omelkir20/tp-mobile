@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Étudiants</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          max-width: 900px;
+          margin: 2rem auto;
+          padding: 0 1rem;
+          background: #f5f5f5;
+        }
+        h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          background: white;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        th {
+          background: #f0f0f0;
+          padding: 12px 16px;
+          text-align: left;
+          font-size: 13px;
+          color: #555;
+          border-bottom: 1px solid #ddd;
+        }
+        td {
+          padding: 12px 16px;
+          font-size: 14px;
+          border-bottom: 1px solid #eee;
+        }
+        tr:last-child td { border-bottom: none; }
+        .badge {
+          background: #e0f0ff;
+          color: #1565c0;
+          padding: 2px 10px;
+          border-radius: 999px;
+          font-size: 12px;
+          font-weight: bold;
+        }
+        #erreur { color: red; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<h1>Liste des Étudiants</h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>CIN</th>
+        <th>Nom</th>
+        <th>Date de naissance</th>
+        <th>Âge</th>
+    </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+</table>
+<p id="erreur"></p>
+
+<script>
+    function calcAge(dateStr) {
+      const birth = new Date(dateStr);
+      const now = new Date();
+      let age = now.getFullYear() - birth.getFullYear();
+      const m = now.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    fetch('/api/etudiants')
+      .then(res => {
+        if (!res.ok) throw new Error('Erreur serveur : ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        const tbody = document.getElementById('tbody');
+        data.forEach(e => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${e.id}</td>
+            <td>${e.cin}</td>
+            <td>${e.nom}</td>
+            <td>${e.dateNaissance}</td>
+            <td><span class="badge">${calcAge(e.dateNaissance)} ans</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => {
+        document.getElementById('erreur').textContent = err.message;
+      });
+</script>
+
+</body>
+</html>

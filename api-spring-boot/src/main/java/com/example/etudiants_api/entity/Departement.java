@@ -1,20 +1,18 @@
-package com.example.etudiants_api;
+package com.example.etudiants_api.entity;
 
 import jakarta.persistence.*;
-        import lombok.*;
-        import java.time.LocalDate;
+import lombok.*;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Etudiant {
+public class Departement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String cin;
     private String nom;
-    private LocalDate dateNaissance;
 }
